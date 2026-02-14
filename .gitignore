@@ -1,0 +1,5 @@
+.env
+service_account.json
+lightrag_data/
+__pycache__/
+*.pyc
