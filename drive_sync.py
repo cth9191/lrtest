@@ -17,9 +17,15 @@ SYNC_STATE_FILE = os.path.join(config.LIGHTRAG_WORKING_DIR, "sync_state.json")
 
 
 def _get_drive_service():
-    creds = service_account.Credentials.from_service_account_file(
-        config.GOOGLE_SERVICE_ACCOUNT_FILE, scopes=SCOPES
-    )
+    # Support both a file path and inline JSON (for Railway/cloud deploys)
+    sa_json = os.getenv("GOOGLE_SERVICE_ACCOUNT_JSON")
+    if sa_json:
+        info = json.loads(sa_json)
+        creds = service_account.Credentials.from_service_account_info(info, scopes=SCOPES)
+    else:
+        creds = service_account.Credentials.from_service_account_file(
+            config.GOOGLE_SERVICE_ACCOUNT_FILE, scopes=SCOPES
+        )
     return build("drive", "v3", credentials=creds)
 
 
